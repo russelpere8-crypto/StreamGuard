@@ -1,0 +1,32 @@
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Données et fichiers temporaires
+data/
+*.log
+*.tmp
+
+# Spark
+metastore_db/
+spark-warehouse/
+ivy-cache/
+.checkpoint/
+
+# IDE
+.idea/
+.vscode/
+
+# Système
+.DS_Store
+Thumbs.db
