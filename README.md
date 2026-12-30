@@ -1,13 +1,6 @@
-# 🛡️ StreamGuard
-### Pipeline Big Data de détection de fraudes en temps réel
+# 🛡️ StreamGuard — Real-Time Fraud Detection Pipeline
 
-**StreamGuard** est un projet de Data Engineering qui met en œuvre une architecture de traitement de données en continu pour simuler, transporter, analyser et détecter des transactions bancaires suspectes.
-
-Le projet reproduit le fonctionnement d'une chaîne de traitement événementielle : les transactions sont générées avec Python, transmises par Apache Kafka, traitées en temps réel avec Apache Spark Structured Streaming, puis enregistrées dans PostgreSQL pour leur exploitation analytique avec Power BI.
-
-L'objectif est de démontrer la mise en œuvre d'une architecture Big Data complète, depuis la génération des événements jusqu'à leur visualisation.
-
----
+**StreamGuard** est un projet Big Data de détection de transactions suspectes en temps réel. Il repose sur une architecture de streaming combinant Python, Apache Kafka, Apache Spark Structured Streaming et PostgreSQL, avec Power BI pour l'analyse des résultats.
 
 ## 📊 Résultats de la simulation
 
@@ -17,84 +10,144 @@ L'objectif est de démontrer la mise en œuvre d'une architecture Big Data compl
 | Fraudes simulées | 33 |
 | Fraudes détectées | 32 |
 | Seuil de détection | 2 000 € |
-| Fréquence de génération | 1 transaction/seconde |
 
-*Ces résultats correspondent à une exécution de démonstration et non à un benchmark de performance.*
-
----
-
-## 🏗️ Architecture du projet
-
-StreamGuard repose sur une architecture événementielle composée de cinq composants principaux.
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
-    A["Python + Faker<br/>Génération des transactions"]
-    B["Apache Kafka 4.4.0<br/>Topic: transactions"]
-    C["Apache Spark 4.3.0<br/>Structured Streaming"]
-    D["Détection des fraudes<br/>Règle métier : montant ≥ 2 000 €"]
-    E["PostgreSQL 17<br/>Transactions et détections"]
-    F["Power BI<br/>Dashboard analytique"]
+    A["Python + Faker<br/>Génération"]
+    B["Apache Kafka<br/>Ingestion"]
+    C["Spark Structured Streaming<br/>Traitement"]
+    D["Détection par règles métier"]
+    E["PostgreSQL<br/>Stockage"]
+    F["Power BI<br/>Visualisation"]
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
+    A --> B --> C --> D --> E --> F
 ```
 
-### Rôle des composants
+## ⚙️ Fonctionnement
 
-| Technologie | Responsabilité |
+**1. Génération des données**
+
+Python et Faker génèrent des transactions synthétiques comprenant un identifiant, un client, un montant, une localisation et une date.
+
+**2. Ingestion avec Kafka**
+
+Les transactions sont publiées dans le topic `transactions`, qui assure le transport des événements entre le producteur et le moteur de traitement.
+
+**3. Traitement avec Spark**
+
+Spark Structured Streaming :
+- Consomme les événements Kafka.
+- Désérialise les messages JSON.
+- Élimine les transactions invalides et les doublons dans les micro-lots.
+- Applique une règle métier : montant supérieur ou égal à 2 000 €.
+- Transmet les résultats vers PostgreSQL avec `foreachBatch`.
+
+**4. Stockage PostgreSQL**
+
+Les transactions et les résultats de détection sont conservés dans deux tables principales, avec des tables intermédiaires pour la préparation des lots.
+
+**5. Visualisation Power BI**
+
+Les données stockées permettent d'analyser les volumes transactionnels, les montants et les résultats de détection.
+
+## 🧠 Logique de détection
+
+```python
+when(col("montant") >= 2000, True).otherwise(False)
+```
+
+Une transaction est considérée comme suspecte lorsque son montant atteint ou dépasse 2 000 €.
+
+Le générateur utilise une logique distincte pour attribuer l'étiquette `fraude` : montant élevé ou probabilité aléatoire de 3 %.
+
+Cette distinction explique l'écart entre les fraudes simulées et les fraudes détectées.
+
+## 🛠️ Stack technique
+
+| Domaine | Technologies |
 |---|---|
-| Python | Génération des transactions synthétiques |
-| Faker | Création de données réalistes |
-| Apache Kafka | Ingestion et transport des événements |
-| Spark Structured Streaming | Lecture et traitement du flux |
-| PostgreSQL | Persistance des transactions et détections |
-| Docker Compose | Déploiement de l'infrastructure |
-| Power BI | Analyse et visualisation des résultats |
+| Langage | Python |
+| Génération | Faker |
+| Message Broker | Apache Kafka 4.4.0 |
+| Stream Processing | Apache Spark 4.3.0 |
+| Base de données | PostgreSQL 17 |
+| Infrastructure | Docker Compose |
+| Visualisation | Power BI |
+
+## 🚀 Installation
+
+**Prérequis :** Python, Docker Desktop et Docker Compose.
+
+```bash
+git clone https://github.com/russelpere8-crypto/StreamGuard.git
+cd StreamGuard
+```
+
+Configurer les variables d'environnement :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Démarrer les services :
+
+```bash
+docker compose up -d
+```
+
+Installer les dépendances :
+
+```bash
+pip install -r requirements.txt
+```
+
+Démarrer le traitement Spark, puis le producteur Python :
+
+```bash
+python producer/transaction_producer.py
+```
+
+*Le traitement Spark doit être lancé avant le producteur. Les connecteurs Kafka et PostgreSQL doivent être disponibles dans l'environnement Spark.*
+
+## 📁 Structure du projet
+
+```text
+StreamGuard/
+├── database/
+│   └── schema.sql
+├── docs/
+│   └── images/
+├── producer/
+│   └── transaction_producer.py
+├── spark/
+│   └── jobs/
+│       ├── fraud_detection.py
+│       └── kafka_stream_test.py
+├── .env.example
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+```
+
+## ⚠️ Limites et perspectives
+
+StreamGuard est un projet expérimental utilisant des transactions synthétiques et une détection fondée sur des règles métier.
+
+Perspectives d'évolution :
+- Détection comportementale par client.
+- Analyse par fenêtres temporelles.
+- Intégration de modèles de Machine Learning.
+- Monitoring du débit et de la latence.
+- Tests de charge à grande échelle.
+
+## 🎯 Compétences développées
+
+Architecture événementielle · Data Streaming · Apache Kafka · Spark Structured Streaming · Python · PostgreSQL · Docker · Business Intelligence.
 
 ---
 
-## 1. Génération des transactions — Python & Faker
+**StreamGuard — Du flux de données à la détection de fraudes.** 🛡️
 
-Le producteur Python simule une activité bancaire continue.
 
-Chaque transaction est générée avec des caractéristiques permettant de représenter une opération financière.
-
-### Structure d'une transaction
-
-```json
-{
-  "transaction_id": "TXA12B34C56",
-  "client_id": "C025",
-  "montant": 2450.75,
-  "ville": "Rouen",
-  "pays": "France",
-  "date_transaction": "2026-12-17T12:30:00+00:00",
-  "fraude": true
-}
-```
-
-Les champs comprennent :
-
-- `transaction_id` : identifiant unique de la transaction.
-- `client_id` : identifiant du client.
-- `montant` : montant de l'opération.
-- `ville` : ville associée à la transaction.
-- `pays` : pays de l'opération.
-- `date_transaction` : horodatage de la transaction.
-- `fraude` : étiquette de fraude simulée servant de référence pour l'évaluation.
-
-### Logique de génération
-
-Le producteur utilise :
-
-- Faker avec la localisation française (`fr_FR`).
-- Des montants aléatoires compris entre 5 € et 3 000 €.
-- 50 identifiants clients possibles.
-- Des identifiants de transaction générés avec UUID.
-- Une génération continue, à raison d'une transaction par seconde.
-
-Une transaction est étiquetée comme frauduleuse lorsque son montant atteint 2 000 € ou lorsqu'une probabilité aléatoire de
