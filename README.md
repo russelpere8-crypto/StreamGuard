@@ -2,7 +2,11 @@
 
 **StreamGuard** est un projet Big Data de détection de transactions suspectes en temps réel. Il repose sur une architecture de streaming combinant Python, Apache Kafka, Apache Spark Structured Streaming et PostgreSQL, avec Power BI pour l'analyse des résultats.
 
-## 📊 Résultats de la simulation
+## 📊 DashBoard Résultats de la simulation
+
+
+<img width="3840" height="1920" alt="StreamGuard" src="https://github.com/user-attachments/assets/28213612-ea23-4c82-9ff3-079d2913dece" />
+
 
 | Indicateur | Résultat |
 |---|---:|
